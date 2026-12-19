@@ -2,7 +2,7 @@
 
 Blipbird gives developers and AI agents access to public X posts, profiles, replies, followers and trends through REST and MCP.
 
-[GitHub profile](https://github.com/blipbirdcom) · [中文介绍](profile/README.zh-CN.md) · [API docs](https://blipbird.com/docs) · [Changelog](https://blipbird.com/changelog) · [Support](https://blipbird.com/contact)
+[GitHub profile](https://github.com/blipbirdcom) · [API docs](https://blipbird.com/docs) · [Changelog](https://blipbird.com/changelog) · [Support](https://blipbird.com/contact)
 
 ## Start here
 
@@ -26,6 +26,6 @@ Check the posts, pagination cursor and `usage` in the response. Switch to a live
 
 ## About this repository
 
-GitHub displays [profile/README.md](profile/README.md) on the Blipbird organization page. The [Chinese version](profile/README.zh-CN.md) covers the same endpoints and examples.
+GitHub displays [profile/README.md](profile/README.md) on the Blipbird organization page. Read the same guide in [简体中文](profile/README.zh-CN.md), [Português (Brasil)](profile/README.pt-BR.md), [日本語](profile/README.ja.md) or [한국어](profile/README.ko.md).
 
 For help with a request, [contact support](https://blipbird.com/contact) with the HTTP method, path, status code and a redacted example. Keep API keys and authorization headers private.

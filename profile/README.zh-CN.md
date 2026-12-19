@@ -16,8 +16,15 @@
   <strong><a href="https://blipbird.com/dashboard/keys">获取 API 密钥</a></strong> ·
   <a href="https://blipbird.com/zh/twitterapi-io-alternative">迁移指南</a> ·
   <a href="https://blipbird.com/zh/docs">开发文档</a> ·
-  <a href="https://blipbird.com/zh/pricing#plans">查看套餐</a> ·
-  <a href="https://github.com/blipbirdcom">English</a>
+  <a href="https://blipbird.com/zh/pricing#plans">查看套餐</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/blipbirdcom">English</a> ·
+  <strong>简体中文</strong> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.ja.md">日本語</a> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.ko.md">한국어</a>
 </p>
 
 ## 兼容 TwitterAPI.io，沿用原有代码
