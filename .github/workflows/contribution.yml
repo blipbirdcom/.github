@@ -1,0 +1,100 @@
+name: Upstream contribution
+run-name: '${{ inputs.operation }} · ${{ inputs.upstream }} · ${{ github.run_number }}'
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Operation
+        type: choice
+        required: true
+        options:
+          - fork
+          - propose
+      upstream:
+        description: Public GitHub repository (owner/name)
+        type: string
+        required: true
+      branch:
+        description: Reviewed branch in the organization fork
+        type: string
+      head_sha:
+        description: Expected commit on the reviewed branch
+        type: string
+      title:
+        description: Pull request title
+        type: string
+      body:
+        description: Summary, validation, limitations and affiliation
+        type: string
+
+permissions: {}
+concurrency:
+  group: upstream-${{ inputs.upstream }}
+  cancel-in-progress: false
+
+jobs:
+  contribute:
+    if: >-
+      github.repository == 'blipbirdcom/.github' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'maxwondev' &&
+      github.triggering_actor == 'maxwondev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      # No checkout, dependency installation or third-party code execution.
+      - name: Verify the public upstream and organization fork
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BLIPBIRD_GH_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+          UPSTREAM: ${{ inputs.upstream }}
+          BRANCH: ${{ inputs.branch }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+        run: |
+          set -euo pipefail
+          [[ -n "$GH_TOKEN" ]] || { echo "Missing repository secret BLIPBIRD_GH_TOKEN"; exit 1; }
+          [[ "$UPSTREAM" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$ ]]
+          [[ "$UPSTREAM" != */. && "$UPSTREAM" != */.. && "${UPSTREAM,,}" != blipbirdcom/* ]]
+          [[ "$OPERATION" == fork || "$OPERATION" == propose ]]
+          fork="blipbirdcom/${UPSTREAM#*/}"
+          info=$(gh api "repos/$UPSTREAM")
+          jq -e --arg name "$UPSTREAM" '
+            .full_name == $name and .visibility == "public" and .allow_forking
+            and (.disabled or .archived or .fork | not)' <<<"$info" >/dev/null
+          base=$(jq -r .default_branch <<<"$info")
+          if ! metadata=$(gh api "repos/$fork" 2>/dev/null); then
+            [[ "$OPERATION" == fork ]]
+            gh api -X POST "repos/$UPSTREAM/forks" -f organization=blipbirdcom -F default_branch_only=true >/dev/null
+            for attempt in {1..12}; do
+              sleep 5
+              if metadata=$(gh api "repos/$fork" 2>/dev/null); then break; fi
+            done
+          fi
+          [[ -n "$metadata" ]]
+          jq -e --arg repo "$UPSTREAM" --arg fork "$fork" '
+            .full_name == $fork and .fork and .parent.full_name == $repo
+            and .visibility == "public" and .permissions.push' <<<"$metadata" >/dev/null
+          echo "https://github.com/$fork" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$OPERATION" == fork ]]; then exit 0; fi
+
+          [[ "$BRANCH" =~ ^(fix|feat|feature|docs)/[a-z0-9][a-z0-9-]{2,72}$ ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$BRANCH" != "$base" ]]
+          [[ -n "$TITLE" && "${#TITLE}" -le 150 && "${#BODY}" -ge 80 ]]
+          [[ "${BODY,,}" == *blipbird* ]]
+          [[ "$(gh api "repos/$fork/commits/$BRANCH" --jq .sha)" == "$HEAD_SHA" ]]
+          existing=$(gh api -X GET "repos/$UPSTREAM/pulls" -f state=all -f head="blipbirdcom:$BRANCH" --jq '.[0].html_url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "$existing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          check=$(gh api "repos/$UPSTREAM/compare/$base...blipbirdcom:$BRANCH")
+          jq -e --arg sha "$HEAD_SHA" '
+            .status == "ahead" and .ahead_by == 1 and .commits[0].sha == $sha
+            and (.files | length > 0 and length <= 30)
+            and all(.files[]; (.filename | startswith(".github/workflows/") | not))
+          ' <<<"$check" >/dev/null
+          gh api -X POST "repos/$UPSTREAM/pulls" -f base="$base" -f head="blipbirdcom:$BRANCH" \
+            -f title="$TITLE" -f body="$BODY" -F maintainer_can_modify=false --jq .html_url >> "$GITHUB_STEP_SUMMARY"
