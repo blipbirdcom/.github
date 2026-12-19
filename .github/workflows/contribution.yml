@@ -37,8 +37,8 @@ jobs:
     if: >-
       github.repository == 'blipbirdcom/.github' &&
       github.ref == 'refs/heads/main' &&
-      github.actor == 'maxwondev' &&
-      github.triggering_actor == 'maxwondev'
+      github.actor_id == '370774745' &&
+      github.triggering_actor == 'theblipbird'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
