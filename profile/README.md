@@ -16,8 +16,15 @@
   <strong><a href="https://blipbird.com/dashboard/keys">Get an API key</a></strong> ·
   <a href="https://blipbird.com/twitterapi-io-alternative">Migration guide</a> ·
   <a href="https://blipbird.com/docs">Docs</a> ·
-  <a href="https://blipbird.com/pricing#plans">Pricing</a> ·
-  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.zh-CN.md">简体中文</a>
+  <a href="https://blipbird.com/pricing#plans">Pricing</a>
+</p>
+
+<p align="center">
+  <strong>English</strong> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.zh-CN.md">简体中文</a> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.ja.md">日本語</a> ·
+  <a href="https://github.com/blipbirdcom/.github/blob/main/profile/README.ko.md">한국어</a>
 </p>
 
 ## Compatible with TwitterAPI.io
